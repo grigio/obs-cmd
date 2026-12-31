@@ -53,7 +53,11 @@ impl CommandHandler for FullscreenProjectorHandler {
     }
 
     fn description(&self) -> &'static str {
-        "Open fullscreen projector"
+        if self.windowed {
+            "Open windowed projector"
+        } else {
+            "Open fullscreen projector"
+        }
     }
 }
 
@@ -104,6 +108,10 @@ impl CommandHandler for SourceProjectorHandler {
     }
 
     fn description(&self) -> &'static str {
-        "Open source projector"
+        if self.windowed {
+            "Open windowed source projector"
+        } else {
+            "Open source projector"
+        }
     }
 }

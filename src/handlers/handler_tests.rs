@@ -729,6 +729,28 @@ mod tests {
         }
     }
 
+    #[tokio::test]
+    async fn test_cli_windowed_conflicts_with_monitor_index() {
+        use clap::Parser;
+        assert!(Cli::try_parse_from([
+            "obs-cmd",
+            "fullscreen-projector",
+            "--windowed",
+            "--monitor-index",
+            "1",
+        ])
+        .is_err());
+        assert!(Cli::try_parse_from([
+            "obs-cmd",
+            "source-projector",
+            "Webcam",
+            "--windowed",
+            "--monitor-index",
+            "1",
+        ])
+        .is_err());
+    }
+
     // Handler description tests (from original src/handlers/handler_tests.rs)
     #[tokio::test]
     async fn test_recording_handler_description() {
@@ -920,6 +942,22 @@ mod tests {
             windowed: false,
         };
         assert_eq!(handler.description(), "Open source projector");
+    }
+
+    #[tokio::test]
+    async fn test_windowed_projector_handler_descriptions() {
+        let handler = FullscreenProjectorHandler {
+            monitor_index: 0,
+            windowed: true,
+        };
+        assert_eq!(handler.description(), "Open windowed projector");
+
+        let handler = SourceProjectorHandler {
+            name: "Camera".to_string(),
+            monitor_index: 0,
+            windowed: true,
+        };
+        assert_eq!(handler.description(), "Open windowed source projector");
     }
 
     // Enhanced tests with actual handler execution logic

@@ -377,7 +377,7 @@ pub enum Commands {
         #[arg(long, default_value_t = 0)]
         monitor_index: u8,
         /// Open the projector as a window instead of fullscreen
-        #[arg(long)]
+        #[arg(long, conflicts_with = "monitor_index")]
         windowed: bool,
     },
 
@@ -386,7 +386,7 @@ pub enum Commands {
         #[arg(long, default_value_t = 0)]
         monitor_index: u8,
         /// Open the projector as a window instead of fullscreen
-        #[arg(long)]
+        #[arg(long, conflicts_with = "monitor_index")]
         windowed: bool,
     },
     #[clap(subcommand)]

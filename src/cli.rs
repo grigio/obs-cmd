@@ -376,12 +376,18 @@ pub enum Commands {
     FullscreenProjector {
         #[arg(long, default_value_t = 0)]
         monitor_index: u8,
+        /// Open the projector as a window instead of fullscreen
+        #[arg(long)]
+        windowed: bool,
     },
 
     SourceProjector {
         name: String,
         #[arg(long, default_value_t = 0)]
         monitor_index: u8,
+        /// Open the projector as a window instead of fullscreen
+        #[arg(long)]
+        windowed: bool,
     },
     #[clap(subcommand)]
     MediaInput(MediaInput),

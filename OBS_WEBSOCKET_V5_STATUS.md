@@ -65,7 +65,7 @@ The obs-cmd tool provides comprehensive coverage of OBS functionality with parti
 ### UI
 - **Studio Mode:** GetStudioModeEnabled, SetStudioModeEnabled
 - **Monitor Management:** GetMonitorList
-- **Projectors:** OpenVideoMixProjector (fullscreen), OpenSourceProjector (source-specific)
+- **Projectors:** OpenVideoMixProjector (fullscreen/windowed), OpenSourceProjector (source-specific, fullscreen/windowed)
 
 
 

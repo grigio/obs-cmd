@@ -1,7 +1,7 @@
 #[cfg(test)]
 mod tests {
     use crate::cli::{
-        Commands, Input, MediaInput, MuteAction, Recording, Replay, Scene, SceneCollection,
+        Cli, Commands, Input, MediaInput, MuteAction, Recording, Replay, Scene, SceneCollection,
         SceneItem, Streaming, VirtualCamera,
     };
     use crate::handlers::{
@@ -610,10 +610,13 @@ mod tests {
 
     #[tokio::test]
     async fn test_fullscreen_projector_command() {
-        let command = Commands::FullscreenProjector { monitor_index: 1 };
+        let command = Commands::FullscreenProjector {
+            monitor_index: 1,
+            windowed: false,
+        };
 
         match command {
-            Commands::FullscreenProjector { monitor_index } => {
+            Commands::FullscreenProjector { monitor_index, .. } => {
                 assert_eq!(monitor_index, 1);
             }
             _ => panic!("Expected FullscreenProjector command"),
@@ -625,15 +628,102 @@ mod tests {
         let command = Commands::SourceProjector {
             name: "Camera".to_string(),
             monitor_index: 2,
+            windowed: false,
         };
 
         match command {
             Commands::SourceProjector {
                 name,
                 monitor_index,
+                ..
             } => {
                 assert_eq!(name, "Camera");
                 assert_eq!(monitor_index, 2);
+            }
+            _ => panic!("Expected SourceProjector command"),
+        }
+    }
+
+    // Windowed projector wiring tests (issue #102)
+    #[tokio::test]
+    async fn test_fullscreen_projector_windowed_command() {
+        let command = Commands::FullscreenProjector {
+            monitor_index: 0,
+            windowed: true,
+        };
+
+        match command {
+            Commands::FullscreenProjector { windowed, .. } => {
+                assert!(windowed);
+            }
+            _ => panic!("Expected FullscreenProjector command"),
+        }
+    }
+
+    #[tokio::test]
+    async fn test_source_projector_windowed_command() {
+        let command = Commands::SourceProjector {
+            name: "Camera".to_string(),
+            monitor_index: 0,
+            windowed: true,
+        };
+
+        match command {
+            Commands::SourceProjector { windowed, .. } => {
+                assert!(windowed);
+            }
+            _ => panic!("Expected SourceProjector command"),
+        }
+    }
+
+    #[tokio::test]
+    async fn test_cli_fullscreen_projector_windowed_flag() {
+        use clap::Parser;
+        let cli = Cli::try_parse_from(["obs-cmd", "fullscreen-projector", "--windowed"])
+            .expect("fullscreen-projector --windowed should parse");
+
+        match cli.command {
+            Commands::FullscreenProjector {
+                monitor_index,
+                windowed,
+            } => {
+                assert!(windowed);
+                // omitting --monitor-index keeps the existing default
+                assert_eq!(monitor_index, 0);
+            }
+            _ => panic!("Expected FullscreenProjector command"),
+        }
+    }
+
+    #[tokio::test]
+    async fn test_cli_fullscreen_projector_defaults_to_fullscreen() {
+        use clap::Parser;
+        let cli = Cli::try_parse_from(["obs-cmd", "fullscreen-projector", "--monitor-index", "1"])
+            .expect("fullscreen-projector --monitor-index 1 should parse");
+
+        match cli.command {
+            Commands::FullscreenProjector {
+                monitor_index,
+                windowed,
+            } => {
+                assert_eq!(monitor_index, 1);
+                // no --windowed: behavior unchanged from before
+                assert!(!windowed);
+            }
+            _ => panic!("Expected FullscreenProjector command"),
+        }
+    }
+
+    #[tokio::test]
+    async fn test_cli_source_projector_windowed_flag() {
+        use clap::Parser;
+        let cli = Cli::try_parse_from(["obs-cmd", "source-projector", "Webcam", "--windowed"])
+            .expect("source-projector \"Webcam\" --windowed should parse");
+
+        match cli.command {
+            Commands::SourceProjector { name, windowed, .. } => {
+                assert_eq!(name, "Webcam");
+                assert!(windowed);
             }
             _ => panic!("Expected SourceProjector command"),
         }
@@ -815,7 +905,10 @@ mod tests {
 
     #[tokio::test]
     async fn test_fullscreen_projector_handler_description() {
-        let handler = FullscreenProjectorHandler { monitor_index: 1 };
+        let handler = FullscreenProjectorHandler {
+            monitor_index: 1,
+            windowed: false,
+        };
         assert_eq!(handler.description(), "Open fullscreen projector");
     }
 
@@ -824,6 +917,7 @@ mod tests {
         let handler = SourceProjectorHandler {
             name: "Camera".to_string(),
             monitor_index: 0,
+            windowed: false,
         };
         assert_eq!(handler.description(), "Open source projector");
     }

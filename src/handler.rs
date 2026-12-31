@@ -82,15 +82,21 @@ pub async fn handle_commands(client: &Client, commands: &Commands) -> Result<()>
         }),
         Commands::ListHotkeys => Box::new(HotkeyLister),
         Commands::TriggerHotkey { name } => Box::new(HotkeyHandler { name: name.clone() }),
-        Commands::FullscreenProjector { monitor_index } => Box::new(FullscreenProjectorHandler {
+        Commands::FullscreenProjector {
+            monitor_index,
+            windowed,
+        } => Box::new(FullscreenProjectorHandler {
             monitor_index: *monitor_index,
+            windowed: *windowed,
         }),
         Commands::SourceProjector {
             name,
             monitor_index,
+            windowed,
         } => Box::new(SourceProjectorHandler {
             name: name.clone(),
             monitor_index: *monitor_index,
+            windowed: *windowed,
         }),
         Commands::SaveScreenshot {
             source,

@@ -23,7 +23,7 @@
   - List special inputs (desktop audio, microphones)
 - **Screenshots**: Capture source screenshots with custom dimensions and compression
 - **Hotkeys**: Trigger any OBS hotkey by name
-- **Projectors**: Open fullscreen and source-specific projectors on multiple monitors
+- **Projectors**: Open fullscreen, windowed, and source-specific projectors on multiple monitors
 - **System Info**: Get OBS Studio version and connection information
 - **Shell Completion**: Auto-completion support for bash, zsh, fish, and other shells
 
@@ -215,8 +215,14 @@ obs-cmd save-screenshot "Source" "jpg" "/path/to/screenshot.jpg" --compression-q
 # Open fullscreen projector on specific monitor
 obs-cmd fullscreen-projector --monitor-index 1
 
+# Open projector in windowed mode (no fullscreen)
+obs-cmd fullscreen-projector --windowed
+
 # Open source projector on specific monitor
 obs-cmd source-projector "Webcam" --monitor-index 2
+
+# Open source projector in windowed mode (no fullscreen)
+obs-cmd source-projector "Webcam" --windowed
 ```
 
 #### Hotkeys
